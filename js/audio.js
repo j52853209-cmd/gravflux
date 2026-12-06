@@ -4,9 +4,10 @@ export class SoundEngine {
     this.master = null;
     this.compressor = null;
     this.muted = false;
-    this.bgmEnabled = false;
+    this.bgmEnabled = true;
     this.bgmTimer = null;
     this.bgmStep = 0;
+    this.bgmIntensity = 1;
   }
 
   ensureContext() {
@@ -52,25 +53,80 @@ export class SoundEngine {
     return this.bgmEnabled;
   }
 
+  setBgmIntensity(level = 1) {
+    this.bgmIntensity = Math.max(1, Math.min(4, level));
+  }
+
   startBgmLoop() {
-    this.stopBgmLoop();
-    const bassSeq = [73.42, 73.42, 87.31, 98.0, 73.42, 73.42, 110.0, 98.0];
-    const arpSeq = [293.66, 349.23, 440.0, 523.25, 440.0, 392.0, 349.23, 440.0];
+    if (this.bgmTimer) return;
+    if (this.muted || !this.bgmEnabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    // 32-step D-minor cyber-arcade progression (Dm -> Bb -> F -> C)
+    const bassRoots = [
+      73.42, 73.42, 73.42, 73.42, 73.42, 73.42, 87.31, 82.41,
+      58.27, 58.27, 58.27, 58.27, 58.27, 58.27, 65.41, 73.42,
+      87.31, 87.31, 87.31, 87.31, 87.31, 87.31, 98.0, 87.31,
+      65.41, 65.41, 65.41, 65.41, 73.42, 73.42, 82.41, 98.0
+    ];
+    const leadSeq = [
+      293.66, 0, 349.23, 0, 440.0, 0, 349.23, 329.63,
+      233.08, 0, 293.66, 0, 349.23, 0, 293.66, 0,
+      349.23, 0, 440.0, 0, 523.25, 0, 440.0, 392.0,
+      329.63, 0, 392.0, 0, 440.0, 392.0, 349.23, 329.63
+    ];
+    const padChords = [
+      [146.83, 174.61, 220.0],
+      [116.54, 146.83, 174.61],
+      [174.61, 220.0, 261.63],
+      [130.81, 164.81, 196.0]
+    ];
+
     this.bgmTimer = setInterval(() => {
       if (this.muted || !this.bgmEnabled) return;
-      const idx = this.bgmStep % bassSeq.length;
-      if (this.bgmStep % 2 === 0) {
-        this.tone(bassSeq[idx], 0.24, 'sawtooth', 0.085, bassSeq[idx] * 0.96, 0, 420);
+      const step = this.bgmStep % 32;
+      const bar = Math.floor(step / 8);
+
+      // Warm sustained synth pad on start of every 8-step bar
+      if (step % 8 === 0) {
+        for (const freq of padChords[bar]) {
+          this.tone(freq, 1.25, 'triangle', 0.042, freq * 1.003, 0, 720);
+        }
       }
-      this.tone(arpSeq[idx], 0.14, 'triangle', 0.045, arpSeq[idx] * 1.005, 0.01);
-      if (this.bgmStep % 2 === 1) {
-        this.noise(0.035, 0.04, 6500, 'highpass');
+
+      // Driving bassline (octave bounce on odd steps)
+      const bass = bassRoots[step];
+      const bassFreq = step % 2 === 1 ? bass * 2 : bass;
+      this.tone(bassFreq, 0.14, 'sawtooth', 0.085, bassFreq * 0.98, 0, 520 + this.bgmIntensity * 90);
+
+      // Punchy 4-on-the-floor kick
+      if (step % 4 === 0) {
+        this.tone(125, 0.12, 'sine', 0.2, 36);
       }
-      if (this.bgmStep % 4 === 0) {
-        this.tone(110, 0.11, 'sine', 0.14, 38);
+
+      // Snappy electronic snare on beats 2 & 4
+      if (step % 8 === 4) {
+        this.noise(0.11, 0.11, 1800, 'bandpass');
+        this.tone(190, 0.07, 'triangle', 0.09, 95);
       }
+
+      // Crisp offbeat hi-hat
+      if (step % 2 === 1) {
+        this.noise(0.032, 0.045, 7200, 'highpass');
+      }
+
+      // Melodic cyber arpeggio / lead
+      const lead = leadSeq[step];
+      if (lead > 0) {
+        this.tone(lead, 0.18, 'triangle', 0.068, lead * 1.004, 0, 2200);
+        if (this.bgmIntensity >= 2) {
+          this.tone(lead * 2, 0.11, 'sine', 0.028, lead * 2.01, 0.02);
+        }
+      }
+
       this.bgmStep++;
-    }, 210);
+    }, 155);
   }
 
   stopBgmLoop() {

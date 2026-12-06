@@ -182,6 +182,12 @@ function syncUI(eng) {
       .join('');
   }
 
+  // Sync dynamic BGM intensity with Stage & Combo
+  sound.setBgmIntensity(eng.stage + (eng.combo >= 3 ? 1 : 0));
+  if (eng.state === 'GAME_OVER') {
+    sound.stopBgmLoop();
+  }
+
   // Overlays
   els.overlayTitle.classList.toggle('visible', eng.state === 'TITLE');
   els.overlayPause.classList.toggle('visible', eng.state === 'PAUSED');
@@ -212,13 +218,27 @@ document.querySelectorAll('.mode-btn').forEach((btn) => {
 });
 
 // Button listeners
-els.btnStart.addEventListener('click', () => engine.startNewGame(selectedMode));
-els.btnResume.addEventListener('click', () => engine.togglePause());
-els.btnRestartPause.addEventListener('click', () => engine.startNewGame(selectedMode));
-els.btnRetry.addEventListener('click', () => engine.startNewGame(selectedMode));
+els.btnStart.addEventListener('click', () => {
+  sound.startBgmLoop();
+  engine.startNewGame(selectedMode);
+});
+els.btnResume.addEventListener('click', () => {
+  sound.startBgmLoop();
+  engine.togglePause();
+});
+els.btnRestartPause.addEventListener('click', () => {
+  sound.startBgmLoop();
+  engine.startNewGame(selectedMode);
+});
+els.btnRetry.addEventListener('click', () => {
+  sound.startBgmLoop();
+  engine.startNewGame(selectedMode);
+});
 els.btnPause.addEventListener('click', () => {
   sound.uiClick();
   engine.togglePause();
+  if (engine.state === 'PAUSED') sound.stopBgmLoop();
+  else if (engine.state === 'PLAYING') sound.startBgmLoop();
 });
 els.btnMute.addEventListener('click', () => {
   const muted = sound.toggleMute();
@@ -281,10 +301,13 @@ window.addEventListener('keydown', (e) => {
 
   if (e.code === 'KeyP' || e.code === 'Escape') {
     engine.togglePause();
+    if (engine.state === 'PAUSED') sound.stopBgmLoop();
+    else if (engine.state === 'PLAYING') sound.startBgmLoop();
     return;
   }
 
   if (engine.state === 'TITLE' && (e.code === 'Enter' || e.code === 'Space')) {
+    sound.startBgmLoop();
     engine.startNewGame(selectedMode);
     return;
   }
