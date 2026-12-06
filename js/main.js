@@ -197,12 +197,16 @@ function applyTheme(themeId) {
   localStorage.setItem(STORAGE_KEY_THEME, themeId);
 }
 applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'obsidian');
-els.themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+els.themeSelect.addEventListener('change', (e) => {
+  applyTheme(e.target.value);
+  sound.uiClick();
+});
 
 // Mode selector buttons
 document.querySelectorAll('.mode-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     selectedMode = btn.dataset.mode;
+    sound.uiClick();
     document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
@@ -212,7 +216,10 @@ els.btnStart.addEventListener('click', () => engine.startNewGame(selectedMode));
 els.btnResume.addEventListener('click', () => engine.togglePause());
 els.btnRestartPause.addEventListener('click', () => engine.startNewGame(selectedMode));
 els.btnRetry.addEventListener('click', () => engine.startNewGame(selectedMode));
-els.btnPause.addEventListener('click', () => engine.togglePause());
+els.btnPause.addEventListener('click', () => {
+  sound.uiClick();
+  engine.togglePause();
+});
 els.btnMute.addEventListener('click', () => {
   const muted = sound.toggleMute();
   els.btnMute.textContent = muted ? 'SFX OFF' : 'SFX ON';

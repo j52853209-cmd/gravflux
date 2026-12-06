@@ -80,6 +80,7 @@ export class GravFluxEngine {
     this.boss = null;
     this.bossHitFlash = 0;
     this.bossAttackFlash = 0;
+    this.lastBossWarnSec = 4;
     this.statusBanner = '';
     this.statusBannerTimer = 0;
 
@@ -94,6 +95,7 @@ export class GravFluxEngine {
     this.mode = mode;
     this.reset();
     this.state = 'PLAYING';
+    this.sound.startRun();
     if (this.mode === 'endless') {
       this.boss = null;
       this.setBanner('ENDLESS FLUX: SURVIVE & SCALE', 1.7);
@@ -348,7 +350,10 @@ export class GravFluxEngine {
     if (this.state !== 'PLAYING' || !this.activePiece) return false;
     if (!this.collides(this.activePiece.matrix, this.activePiece.x, this.activePiece.y + 1)) {
       this.activePiece.y++;
-      if (this.softDropping) this.score += 1;
+      if (this.softDropping) {
+        this.score += 1;
+        this.sound.softDrop();
+      }
       return true;
     }
     return false;
@@ -420,6 +425,7 @@ export class GravFluxEngine {
     if (this.state !== 'PLAYING') return false;
     const cost = this.getShiftCost();
     if (this.shiftEnergy < cost) {
+      this.sound.denied();
       this.setBanner('NEED MORE FLUX ENERGY', 1.1);
       return false;
     }
@@ -936,7 +942,13 @@ export class GravFluxEngine {
     // Boss attack countdown (Campaign mode only)
     if (this.mode === 'campaign' && this.boss) {
       this.boss.attackTimer -= dt;
+      const ceilSec = Math.ceil(this.boss.attackTimer);
+      if (ceilSec <= 3 && ceilSec >= 1 && ceilSec < this.lastBossWarnSec) {
+        this.lastBossWarnSec = ceilSec;
+        this.sound.bossWarn();
+      }
       if (this.boss.attackTimer <= 0) {
+        this.lastBossWarnSec = 4;
         this.triggerBossAttack();
       }
     }
