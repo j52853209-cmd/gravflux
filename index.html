@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAVFLUX — Tactical Gravity & Elemental Block Roguelike</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1520" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b9eb3'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%23fff'%3EGF%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">GF</span>
+        <div>
+          <h1>GRAVFLUX</h1>
+          <p class="subtitle">Gravity-Shift &times; Elemental Reaction Roguelike</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-pill">
+          <span class="label">SCORE</span>
+          <span id="scoreVal" class="value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">BEST</span>
+          <span id="bestVal" class="value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">STAGE</span>
+          <span id="stageVal" class="value">1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">COMBO</span>
+          <span id="comboVal" class="value">x0</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="themeSelect" class="theme-select" title="Switch Visual Theme">
+          <option value="obsidian">THEME: OBSIDIAN</option>
+          <option value="shogun">THEME: SHOGUN</option>
+          <option value="glacier">THEME: ARCTIC</option>
+          <option value="solar">THEME: SOLAR VOID</option>
+        </select>
+        <button id="btnBgm" class="icon-btn" title="Toggle Synth BGM (B)">BGM OFF</button>
+        <button id="btnMute" class="icon-btn" title="Toggle Sound (M)">SFX ON</button>
+        <button id="btnPause" class="icon-btn" title="Pause (P / Esc)">PAUSE</button>
+      </div>
+    </header>
+
+    <main class="arena-grid">
+      <aside class="panel left-panel">
+        <section class="card">
+          <div class="card-head">
+            <span>HOLD SLOT</span>
+            <kbd>C / SHIFT</kbd>
+          </div>
+          <div class="mini-canvas-wrap" id="holdSlotBtn" title="Click or press C to Hold">
+            <canvas id="holdCanvas" width="110" height="72"></canvas>
+          </div>
+        </section>
+
+        <section class="card flux-card">
+          <div class="card-head">
+            <span>GRAVITY FLUX</span>
+            <span id="fluxCostLabel" class="mono-dim">COST 50</span>
+          </div>
+          <div class="bar-track">
+            <div id="fluxBarFill" class="bar-fill flux-fill"></div>
+          </div>
+          <div class="flux-meta">
+            <span id="fluxVal">50 / 100</span>
+            <span class="mono-dim">SLIDE &amp; CASCADE</span>
+          </div>
+          <div class="flux-actions">
+            <button id="btnShiftLeft" class="shift-btn" title="Shift Gravity Left (Q)">
+              <span>&laquo; SHIFT L</span>
+              <kbd>Q</kbd>
+            </button>
+            <button id="btnShiftRight" class="shift-btn" title="Shift Gravity Right (E)">
+              <span>SHIFT R &raquo;</span>
+              <kbd>E</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span>ELEMENTAL REACTIONS</span>
+          </div>
+          <ul class="reaction-list">
+            <li><span class="dot pyro"></span>+<span class="dot cryo"></span><strong>Thermal Shock</strong> <em>3&times;3 blast</em></li>
+            <li><span class="dot pyro"></span>+<span class="dot volt"></span><strong>Overload Arc</strong> <em>column zap</em></li>
+            <li><span class="dot cryo"></span>+<span class="dot volt"></span><strong>Superconduct</strong> <em>purge hazards</em></li>
+            <li><span class="dot void"></span>&times;3<strong>Singularity</strong> <em>compact + flux</em></li>
+          </ul>
+        </section>
+
+        <section class="card relics-card">
+          <div class="card-head">
+            <span>ACTIVE RELICS</span>
+            <span id="relicCount" class="mono-dim">0</span>
+          </div>
+          <div id="relicList" class="relic-pills">
+            <span class="empty-note">Defeat a Sentinel Boss to draft a Relic.</span>
+          </div>
+        </section>
+      </aside>
+
+      <section class="board-column">
+        <div class="board-frame">
+          <canvas id="boardCanvas" width="380" height="532"></canvas>
+
+          <div id="overlayTitle" class="overlay visible">
+            <div class="modal-box">
+              <div class="modal-kicker">TACTICAL BLOCK ROGUELIKE</div>
+              <h2>GRAVFLUX</h2>
+              <p class="modal-desc">
+                Combine classic precision drops with <strong>Gravity Shifts (Q/E)</strong>,
+                <strong>3-Slot Tactical Queue Swaps (1/2/3)</strong>, and
+                <strong>Elemental Reactions</strong>.
+              </p>
+              <div class="mode-selector">
+                <button class="mode-btn active" data-mode="campaign">
+                  <strong>BOSS RUSH</strong>
+                  <span>Sentinel Bosses &amp; Hazards</span>
+                </button>
+                <button class="mode-btn" data-mode="endless">
+                  <strong>ENDLESS FLUX</strong>
+                  <span>High-Speed Survival</span>
+                </button>
+              </div>
+              <div class="key-grid">
+                <div><kbd>&larr; &rarr;</kbd> Move</div>
+                <div><kbd>&uarr; / X</kbd> Rotate</div>
+                <div><kbd>SPACE</kbd> Hard Drop</div>
+                <div><kbd>Q / E</kbd> Gravity Shift</div>
+                <div><kbd>1 / 2 / 3</kbd> Swap Queue</div>
+                <div><kbd>C</kbd> Hold Piece</div>
+              </div>
+              <button id="btnStart" class="primary-btn">LAUNCH RUN</button>
+            </div>
+          </div>
+
+          <div id="overlayPause" class="overlay">
+            <div class="modal-box compact">
+              <div class="modal-kicker">SYSTEM PAUSED</div>
+              <h2>STANDBY</h2>
+              <div class="modal-actions">
+                <button id="btnResume" class="primary-btn">RESUME</button>
+                <button id="btnRestartPause" class="secondary-btn">RESTART RUN</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="overlayDraft" class="overlay">
+            <div class="modal-box wide">
+              <div class="modal-kicker">SENTINEL SHATTERED</div>
+              <h2>SELECT A RELIC</h2>
+              <p class="modal-desc">Choose 1 permanent upgrade for the rest of this run.</p>
+              <div id="draftCards" class="draft-grid"></div>
+            </div>
+          </div>
+
+          <div id="overlayGameOver" class="overlay">
+            <div class="modal-box compact">
+              <div class="modal-kicker danger">CONTAINMENT BREACH</div>
+              <h2>RUN TERMINATED</h2>
+              <div class="summary-grid">
+                <div><span>SCORE</span><strong id="goScore">0</strong></div>
+                <div><span>STAGE</span><strong id="goStage">1</strong></div>
+                <div><span>LINES</span><strong id="goLines">0</strong></div>
+                <div><span>MAX COMBO</span><strong id="goCombo">x0</strong></div>
+              </div>
+              <button id="btnRetry" class="primary-btn">PLAY AGAIN</button>
+            </div>
+          </div>
+        </div>
+        <div class="touch-pad" aria-label="Touch Controls">
+          <button class="touch-btn" data-touch="left">&larr;</button>
+          <button class="touch-btn" data-touch="down">&darr;</button>
+          <button class="touch-btn" data-touch="right">&rarr;</button>
+          <button class="touch-btn accent" data-touch="rotate">&#8635;</button>
+          <button class="touch-btn drop" data-touch="drop">DROP</button>
+        </div>
+      </section>
+
+      <aside class="panel right-panel">
+        <section class="card boss-card" id="bossCard">
+          <div class="card-head">
+            <span id="bossStageTag">STAGE 1 SENTINEL</span>
+            <span id="bossTimerBadge" class="timer-badge">13.0s</span>
+          </div>
+          <h3 id="bossName" class="boss-name">GLACIER WARDEN</h3>
+          <div class="boss-canvas-wrap">
+            <canvas id="bossCanvas" width="220" height="120"></canvas>
+            <div id="bossDmgPopup" class="boss-dmg-popup"></div>
+          </div>
+          <div class="bar-track boss-hp-track">
+            <div id="bossHpFill" class="bar-fill boss-hp-fill"></div>
+          </div>
+          <div class="boss-hp-meta">
+            <span id="bossHpText">900 / 900 HP</span>
+            <span id="bossHazardText" class="hazard-telegraph">Frost Lock</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span>TACTICAL QUEUE</span>
+            <kbd>CLICK / 1-3</kbd>
+          </div>
+          <div class="queue-list">
+            <button class="queue-slot" data-slot="0" title="Press 1 or click to swap">
+              <span class="slot-key">1</span>
+              <canvas id="queueCanvas0" width="96" height="60"></canvas>
+              <span class="slot-el" id="queueEl0">PYRO</span>
+            </button>
+            <button class="queue-slot" data-slot="1" title="Press 2 or click to swap">
+              <span class="slot-key">2</span>
+              <canvas id="queueCanvas1" width="96" height="60"></canvas>
+              <span class="slot-el" id="queueEl1">CRYO</span>
+            </button>
+            <button class="queue-slot" data-slot="2" title="Press 3 or click to swap">
+              <span class="slot-key">3</span>
+              <canvas id="queueCanvas2" width="96" height="60"></canvas>
+              <span class="slot-el" id="queueEl2">VOLT</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card controls-card">
+          <div class="card-head"><span>QUICK CONTROLS</span></div>
+          <div class="mini-controls">
+            <span><kbd>&larr;&rarr;&darr;</kbd> Move/Soft</span>
+            <span><kbd>&uarr; / Z</kbd> Rotate</span>
+            <span><kbd>SPACE</kbd> Drop</span>
+            <span><kbd>Q / E</kbd> Flux Shift</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

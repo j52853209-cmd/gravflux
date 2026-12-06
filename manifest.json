@@ -1,0 +1,17 @@
+{
+  "name": "GRAVFLUX — Tactical Gravity Block Roguelike",
+  "short_name": "GRAVFLUX",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070a0f",
+  "theme_color": "#0f1520",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232b9eb3'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-family='monospace' font-weight='700' font-size='88' fill='%23fff'%3EGF%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+
