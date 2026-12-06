@@ -21,8 +21,10 @@ export class GameRenderer {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(logicalW * dpr);
     canvas.height = Math.round(logicalH * dpr);
-    canvas.style.width = `${logicalW}px`;
-    canvas.style.height = `${logicalH}px`;
+    canvas.style.maxWidth = `${logicalW}px`;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    canvas.style.aspectRatio = `${logicalW} / ${logicalH}`;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }

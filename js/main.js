@@ -252,15 +252,30 @@ els.btnShiftLeft.addEventListener('click', () => engine.triggerGravityShift(-1))
 els.btnShiftRight.addEventListener('click', () => engine.triggerGravityShift(1));
 els.holdSlotBtn.addEventListener('click', () => engine.holdCurrentPiece());
 
-// Touch pad bindings
+// Unlock Web Audio reliably on first mobile touch / pointer gesture
+function handleFirstAudioUnlock() {
+  sound.unlock();
+  if (engine.state === 'PLAYING' && sound.bgmEnabled && !sound.muted) {
+    sound.startBgmLoop();
+  }
+}
+window.addEventListener('touchstart', handleFirstAudioUnlock, { passive: true });
+window.addEventListener('pointerdown', handleFirstAudioUnlock, { passive: true });
+
+// Touch pad bindings (pointerdown for zero mobile tap delay)
 document.querySelectorAll('.touch-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sound.unlock();
     const act = btn.dataset.touch;
     if (act === 'left') engine.moveHorizontal(-1);
     else if (act === 'right') engine.moveHorizontal(1);
     else if (act === 'down') engine.stepDown();
     else if (act === 'rotate') engine.rotate(1);
     else if (act === 'drop') engine.hardDrop();
+    else if (act === 'hold') engine.holdCurrentPiece();
+    else if (act === 'shiftL') engine.triggerGravityShift(-1);
+    else if (act === 'shiftR') engine.triggerGravityShift(1);
   });
 });
 

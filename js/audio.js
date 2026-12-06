@@ -25,7 +25,7 @@ export class SoundEngine {
       this.compressor.release.setValueAtTime(0.14, this.ctx.currentTime);
 
       this.master = this.ctx.createGain();
-      this.master.gain.setValueAtTime(0.85, this.ctx.currentTime);
+      this.master.gain.setValueAtTime(0.95, this.ctx.currentTime);
 
       this.master.connect(this.compressor);
       this.compressor.connect(this.ctx.destination);
@@ -34,6 +34,21 @@ export class SoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  unlock() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (_) {}
   }
 
   toggleMute() {
@@ -58,6 +73,7 @@ export class SoundEngine {
   }
 
   startBgmLoop() {
+    this.unlock();
     if (this.bgmTimer) return;
     if (this.muted || !this.bgmEnabled) return;
     const ctx = this.ensureContext();
@@ -85,6 +101,9 @@ export class SoundEngine {
 
     this.bgmTimer = setInterval(() => {
       if (this.muted || !this.bgmEnabled) return;
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
       const step = this.bgmStep % 32;
       const bar = Math.floor(step / 8);
 

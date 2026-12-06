@@ -222,22 +222,47 @@ body {
 .touch-pad {
   display: none;
   width: 100%;
-  max-width: 400px;
+  max-width: 360px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.touch-row-util {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  gap: 6px;
+}
+
+.touch-row-main {
+  display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .touch-btn {
   background: var(--bg-2);
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 9px;
   color: var(--text);
-  padding: 13px 6px;
+  padding: 11px 4px;
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-btn.util {
+  padding: 7px 4px;
+  font-size: 10px;
+  color: #cfe4ff;
+  border-color: rgba(108, 229, 245, 0.32);
+}
+
+.touch-btn:active {
+  transform: scale(0.96);
+  background: #23324a;
 }
 
 .touch-btn.accent {
@@ -771,16 +796,103 @@ kbd {
 }
 
 @media (max-width: 960px) {
+  body {
+    padding: 8px;
+    align-items: flex-start;
+  }
+  .app-shell {
+    gap: 8px;
+  }
+  .topbar {
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand-badge {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+  .brand h1 {
+    font-size: 14px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .topbar-stats {
+    gap: 5px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat-pill {
+    min-width: 0;
+    padding: 4px 7px;
+    align-items: center;
+  }
+  .stat-pill .label {
+    font-size: 8px;
+  }
+  .stat-pill .value {
+    font-size: 12px;
+  }
+  .topbar-actions {
+    margin-left: auto;
+    gap: 5px;
+  }
+  .theme-select,
+  .icon-btn {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
   .arena-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
     justify-items: center;
+  }
+  .board-column {
+    order: -1;
+    width: 100%;
+    gap: 8px;
+  }
+  .board-frame {
+    padding: 6px;
+    border-radius: 12px;
+    max-width: 100%;
+  }
+  #boardCanvas {
+    max-height: 54dvh;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .overlay {
+    inset: 6px;
+    padding: 10px;
+  }
+  .modal-box {
+    padding: 14px;
+  }
+  .modal-box h2 {
+    font-size: 19px;
+    margin-bottom: 6px;
+  }
+  .modal-desc {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .key-grid {
+    display: none;
   }
   .panel {
     width: 100%;
-    max-width: 400px;
+    max-width: 380px;
+    gap: 8px;
+  }
+  .controls-card {
+    display: none;
   }
   .touch-pad {
-    display: grid;
+    display: flex;
   }
 }
 
