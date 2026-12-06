@@ -57,7 +57,14 @@ const els = {
   btnMute: document.getElementById('btnMute'),
   btnBgm: document.getElementById('btnBgm'),
   btnPause: document.getElementById('btnPause'),
-  themeSelect: document.getElementById('themeSelect')
+  themeSelect: document.getElementById('themeSelect'),
+  mBossName: document.getElementById('mBossName'),
+  mBossTimer: document.getElementById('mBossTimer'),
+  mBossHpFill: document.getElementById('mBossHpFill'),
+  mFluxText: document.getElementById('mFluxText'),
+  mFluxFill: document.getElementById('mFluxFill'),
+  mNextCanvas: document.getElementById('mNextCanvas'),
+  mNextSlotBtn: document.getElementById('mNextSlotBtn')
 };
 
 let selectedMode = 'campaign';
@@ -133,6 +140,8 @@ function syncUI(eng) {
   const fluxPct = Math.round((eng.shiftEnergy / eng.maxShiftEnergy) * 100);
   els.fluxBarFill.style.width = `${fluxPct}%`;
   els.fluxVal.textContent = `${Math.round(eng.shiftEnergy)} / ${eng.maxShiftEnergy}`;
+  els.mFluxFill.style.width = `${fluxPct}%`;
+  els.mFluxText.textContent = `${Math.round(eng.shiftEnergy)}/${eng.maxShiftEnergy}`;
   els.fluxCostLabel.textContent = `COST ${cost}`;
   const canShift = eng.state === 'PLAYING' && eng.shiftEnergy >= cost;
   els.btnShiftLeft.disabled = !canShift;
@@ -148,6 +157,10 @@ function syncUI(eng) {
     els.bossHpText.textContent = `${eng.linesCleared} LINES CLEARED`;
     els.bossHazardText.textContent = `Next Relic @ ${eng.endlessNextDraftLines}L`;
     els.bossTimerBadge.textContent = `SPD ${eng.stage}x`;
+    els.mBossName.textContent = 'FLUX REACTOR';
+    els.mBossName.style.color = '#6ce5f5';
+    els.mBossHpFill.style.width = `${Math.max(8, progress)}%`;
+    els.mBossTimer.textContent = `SPD ${eng.stage}x`;
   } else if (eng.boss) {
     els.bossStageTag.textContent = eng.boss.title.toUpperCase();
     els.bossName.textContent = eng.boss.name;
@@ -156,10 +169,16 @@ function syncUI(eng) {
     els.bossHpFill.style.width = `${hpPct}%`;
     els.bossHpText.textContent = `${eng.boss.hp} / ${eng.boss.maxHp} HP`;
     els.bossHazardText.textContent = eng.boss.hazardLabel.split('(')[0].trim();
+    els.mBossName.textContent = eng.boss.name;
+    els.mBossName.style.color = eng.boss.accent;
+    els.mBossHpFill.style.width = `${hpPct}%`;
   }
 
   // Hold & Queue previews
   renderer.drawMiniPiece(els.holdCanvas, eng.holdPiece);
+  if (eng.queue[0]) {
+    renderer.drawMiniPiece(els.mNextCanvas, eng.queue[0]);
+  }
   eng.queue.forEach((piece, idx) => {
     if (els.queueCanvases[idx]) {
       renderer.drawMiniPiece(els.queueCanvases[idx], piece);
@@ -251,6 +270,11 @@ els.btnBgm.addEventListener('click', () => {
 els.btnShiftLeft.addEventListener('click', () => engine.triggerGravityShift(-1));
 els.btnShiftRight.addEventListener('click', () => engine.triggerGravityShift(1));
 els.holdSlotBtn.addEventListener('click', () => engine.holdCurrentPiece());
+els.mNextSlotBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  sound.unlock();
+  engine.selectQueueSlot(0);
+});
 
 // Unlock Web Audio reliably on first mobile touch / pointer gesture
 function handleFirstAudioUnlock() {
@@ -403,7 +427,9 @@ function loop(now) {
   renderer.render(engine, dt);
 
   if (engine.boss && engine.state === 'PLAYING') {
-    els.bossTimerBadge.textContent = `${Math.max(0, engine.boss.attackTimer).toFixed(1)}s`;
+    const tStr = `${Math.max(0, engine.boss.attackTimer).toFixed(1)}s`;
+    els.bossTimerBadge.textContent = tStr;
+    els.mBossTimer.textContent = tStr;
   }
 
   requestAnimationFrame(loop);

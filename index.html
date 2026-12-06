@@ -17,10 +17,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-badge">GF</span>
-        <div>
-          <h1>GRAVFLUX</h1>
-          <p class="subtitle">Gravity-Shift &times; Elemental Reaction Roguelike</p>
-        </div>
+        <h1>GRAVFLUX</h1>
       </div>
 
       <div class="topbar-stats">
@@ -44,16 +41,37 @@
 
       <div class="topbar-actions">
         <select id="themeSelect" class="theme-select" title="Switch Visual Theme">
-          <option value="obsidian">THEME: OBSIDIAN</option>
-          <option value="shogun">THEME: SHOGUN</option>
-          <option value="glacier">THEME: ARCTIC</option>
-          <option value="solar">THEME: SOLAR VOID</option>
+          <option value="obsidian">OBSIDIAN</option>
+          <option value="shogun">SHOGUN</option>
+          <option value="glacier">ARCTIC</option>
+          <option value="solar">SOLAR</option>
         </select>
         <button id="btnBgm" class="icon-btn" title="Toggle Synth BGM (B)">BGM ON</button>
         <button id="btnMute" class="icon-btn" title="Toggle Sound (M)">SFX ON</button>
         <button id="btnPause" class="icon-btn" title="Pause (P / Esc)">PAUSE</button>
       </div>
     </header>
+
+    <div class="mobile-hud-strip" aria-label="Mobile Status HUD">
+      <div class="m-hud-box m-boss">
+        <div class="m-hud-row">
+          <strong id="mBossName">GLACIER WARDEN</strong>
+          <span id="mBossTimer" class="m-timer">13.0s</span>
+        </div>
+        <div class="bar-track m-track"><div id="mBossHpFill" class="bar-fill boss-hp-fill"></div></div>
+      </div>
+      <div class="m-hud-box m-flux">
+        <div class="m-hud-row">
+          <span>FLUX</span>
+          <span id="mFluxText">50/100</span>
+        </div>
+        <div class="bar-track m-track"><div id="mFluxFill" class="bar-fill flux-fill"></div></div>
+      </div>
+      <div class="m-hud-mini" id="mNextSlotBtn" title="Tap to swap Next">
+        <span>NEXT</span>
+        <canvas id="mNextCanvas" width="44" height="32"></canvas>
+      </div>
+    </div>
 
     <main class="arena-grid">
       <aside class="panel left-panel">
